@@ -25,7 +25,7 @@ If your app doesn't accept a zip, unzip it into a folder and write the same thin
 
 **To change it,** ask your AI: *"Add a button that opens [your app]"* or *"Change the look of the home page."*
 
-**For YouTube Music,** the full remote (like, shuffle, repeat and up next) needs [Pear Desktop](https://github.com/pear-devs/pear-desktop), a free, open source app made by other developers. Its download is still named YouTube Music. Turn on **Plugins > API Server** in it, then pick YouTube Music on the setup page. It is optional.
+**For YouTube Music,** the full remote (like, shuffle, repeat and up next) needs [Pear Desktop](https://github.com/pear-devs/pear-desktop), a free, open source app made by other developers. Its download is still named YouTube Music. Turn on **Plugins > API Server** in it, then pick YouTube Music on the setup page. The first time you open the music page on the phone, a box on the PC asks to let **deck-agent** in: click **Allow**. It is optional.
 
 **To make it yours,** open `CUSTOMIZE.md`. It has sentences to copy for everyday use, work, study, gaming and streaming.
 
