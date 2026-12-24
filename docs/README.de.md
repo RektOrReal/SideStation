@@ -27,7 +27,7 @@ Ich wollte gerade 150 Dollar für ein Elgato Stream Deck ausgeben. Stattdessen h
 
 ## Mit deiner KI installieren
 
-Du brauchst Windows 10 oder 11, ein Handy oder Tablet in deinem Heim-WLAN und [Node.js](https://nodejs.org) 22 oder neuer. Der PC kann im WLAN oder am Ethernet-Kabel hängen.
+Du brauchst Windows 10 oder 11 und ein Handy oder Tablet in deinem Heim-WLAN. Der PC kann im WLAN oder am Ethernet-Kabel hängen. Im Download ist alles Nötige enthalten. Wenn du schon [Node.js](https://nodejs.org) 22 oder neuer hast, reicht die [kleine Version](https://github.com/RektOrReal/SideStation/releases/latest/download/SideStation-small.zip).
 
 Füge das in Claude Code, Codex oder eine andere KI-App zum Programmieren auf deinem PC ein:
 

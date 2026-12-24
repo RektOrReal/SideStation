@@ -27,7 +27,7 @@ Estaba a punto de gastarme 150 dólares en un Elgato Stream Deck. En vez de eso,
 
 ## Instálalo con tu IA
 
-Necesitas Windows 10 u 11, un móvil o tableta conectado al wifi de casa y [Node.js](https://nodejs.org) 22 o posterior. El PC puede estar en el wifi o conectado por cable Ethernet.
+Necesitas Windows 10 u 11 y un móvil o tableta conectado al wifi de casa. El PC puede estar en el wifi o conectado por cable Ethernet. La descarga ya trae todo lo necesario. Si ya tienes [Node.js](https://nodejs.org) 22 o posterior, te basta con la [versión pequeña](https://github.com/RektOrReal/SideStation/releases/latest/download/SideStation-small.zip).
 
 Pega esto en Claude Code, Codex u otra app de programación con IA en tu PC:
 

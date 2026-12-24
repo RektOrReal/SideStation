@@ -27,7 +27,7 @@
 
 ## 让你的 AI 来安装
 
-你需要 Windows 10 或 11、一台连着家里 Wi-Fi 的手机或平板，以及 [Node.js](https://nodejs.org) 22 或更新版本。电脑可以用 Wi-Fi，也可以用网线。
+你需要 Windows 10 或 11，以及一台连着家里 Wi-Fi 的手机或平板。电脑可以用 Wi-Fi，也可以用网线。下载文件里已经包含所需的一切。如果你已经装有 [Node.js](https://nodejs.org) 22 或更新版本，用[小体积版本](https://github.com/RektOrReal/SideStation/releases/latest/download/SideStation-small.zip)就够了。
 
 把下面的内容粘贴到电脑上的 Claude Code、Codex 或其他 AI 编程应用里：
 
