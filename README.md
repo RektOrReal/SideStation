@@ -27,7 +27,7 @@ I was about to spend $150 on an Elgato Stream Deck. I asked Claude to turn my ph
 
 ## Install it with your AI
 
-You need Windows 10 or 11, a phone or tablet on your home Wi-Fi and [Node.js](https://nodejs.org) 22 or newer. The PC can be on Wi-Fi or on an Ethernet cable.
+You need Windows 10 or 11, and a phone or tablet on your home Wi-Fi. The PC can be on Wi-Fi or on an Ethernet cable. The download has everything it needs inside. If you already have [Node.js](https://nodejs.org) 22 or newer, the [small version](https://github.com/RektOrReal/SideStation/releases/latest/download/SideStation-small.zip) is enough.
 
 Paste this into Claude Code, Codex or another AI coding app on your PC:
 

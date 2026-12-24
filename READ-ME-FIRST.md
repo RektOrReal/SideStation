@@ -4,7 +4,7 @@ Turns your phone into a control panel for your Windows PC: open and close apps, 
 
 ## For you
 
-**You need:** Windows 10 or 11, a phone or tablet on your home Wi-Fi (the PC can be on the same Wi-Fi or on an Ethernet cable to the same router), and Node.js 22 or newer (free, from nodejs.org).
+**You need:** Windows 10 or 11, a phone or tablet on your home Wi-Fi (the PC can be on the same Wi-Fi or on an Ethernet cable to the same router). `SideStation.zip` has everything else inside. `SideStation-small.zip` and a copy of the GitHub files also need Node.js 22 or newer (free, from nodejs.org).
 
 **The easy way.** Send this whole zip to your AI coding app (Claude Code, Codex or another one) and write:
 
@@ -14,12 +14,11 @@ If your app doesn't accept a zip, unzip it into a folder and write the same thin
 
 **Or do it yourself:**
 
-1. Install Node.js from nodejs.org if you don't have it.
-2. Unzip this folder and double-click `Install.cmd`. If Windows warns you, that is because the file isn't signed. Click "More info", then "Run anyway", only if you are comfortable with it.
-3. Click Yes when Windows asks for permission. That lets phones on your home network reach the PC.
-4. The setup page opens on your PC. Pick your mixer, your music app and your app buttons, then press Save.
-5. On your phone, open the address shown on the setup page and enter the PIN.
-6. On iPhone: tap Share, then Add to Home Screen, open the new icon and enter the PIN again.
+1. Unzip this folder and double-click `Install.cmd`. If Windows warns you, that is because the file isn't signed. Click "More info", then "Run anyway", only if you are comfortable with it.
+2. Click Yes when Windows asks for permission. That lets phones on your home network reach the PC.
+3. The setup page opens on your PC. Pick your mixer, your music app and your app buttons, then press Save.
+4. On your phone, open the address shown on the setup page and enter the PIN.
+5. On iPhone: tap Share, then Add to Home Screen, open the new icon and enter the PIN again.
 
 "Side Station Setup" on your desktop opens the setup page again. It always shows the current PIN.
 
@@ -61,8 +60,8 @@ Ask: "Install it?" and, separately, "Do you want the Claude Code page too?" Chan
 
 ### 3. Install, only after a yes
 
-1. Check that `node -v` says 22 or newer, and that nothing else uses port 8080.
-2. Run `Install.cmd`, or `app/install.ps1` with PowerShell. It copies the app to `%LOCALAPPDATA%\SideStation`, copies the installed Node there as `SideStation.exe`, adds a firewall rule for that program (port 8080, local network only), adds a shortcut so it starts with Windows, and starts it. The person has to accept the Windows permission prompt.
+1. Check that nothing else uses port 8080. If `app/SideStation.exe` is there, Node is included: it is the official `node.exe` 26.15.1 (64-bit) from nodejs.org, renamed. Its SHA-256 must match `win-x64/node.exe` in https://nodejs.org/dist/v26.15.1/SHASUMS256.txt. If it is not there (the small zip or the GitHub files), either check that `node -v` says 22 or newer, or use `SideStation.zip` from https://github.com/RektOrReal/SideStation/releases/latest instead.
+2. Run `Install.cmd`, or `app/install.ps1` with PowerShell. It copies the app to `%LOCALAPPDATA%\SideStation`, puts Node there as `SideStation.exe`, adds a firewall rule for that program (port 8080, local network only), adds a shortcut so it starts with Windows, and starts it. The person has to accept the Windows permission prompt.
 3. Let the person finish the setup page and pair the phone.
 4. Only if they wanted the Claude Code page: run `Claude on Side Station - turn on.bat` in the installed folder. It adds hooks to their Claude Code settings and saves a copy of the old settings first. The other `.bat` file removes them.
 
