@@ -4,7 +4,7 @@ Turns your phone into a control panel for your Windows PC: open and close apps, 
 
 ## For you
 
-**You need:** Windows 10 or 11, a phone on the same Wi-Fi, and Node.js 22 or newer (free, from nodejs.org).
+**You need:** Windows 10 or 11, a phone or tablet on your home Wi-Fi (the PC can be on the same Wi-Fi or on an Ethernet cable to the same router), and Node.js 22 or newer (free, from nodejs.org).
 
 **The easy way.** Send this whole zip to your AI coding app (Claude Code, Codex or another one) and write:
 
@@ -35,7 +35,8 @@ The installed copy is in `%LOCALAPPDATA%\SideStation`.
 
 ## Good to know
 
-- Use it on your home Wi-Fi only. The connection between the phone and the PC is not encrypted, so don't use it on public or shared Wi-Fi, and never open its port to the internet.
+- It only works on your home network. The phone or tablet has to be on your home Wi-Fi. The PC can be on the same Wi-Fi or plugged into the same router with an Ethernet cable. On mobile data or another Wi-Fi it won't connect.
+- The connection between the phone and the PC is not encrypted, so don't use it on public or shared Wi-Fi, and never open its port to the internet.
 - A paired phone can open and close the apps you picked, press your Discord mute shortcut and change the volume. A new PIN is made each time it starts.
 - It starts by itself when you sign in to Windows.
 - The temperature cards need an NVIDIA graphics card. Without one they stay hidden.

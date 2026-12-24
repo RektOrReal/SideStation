@@ -1,5 +1,7 @@
 # Side Station
 
+English · [العربية](docs/README.ar.md) · [Español](docs/README.es.md) · [Português (Brasil)](docs/README.pt-BR.md) · [Français](docs/README.fr.md) · [Deutsch](docs/README.de.md) · [简体中文](docs/README.zh-CN.md)
+
 **Turn your phone or tablet into a control panel for your Windows PC.**
 
 Nothing to install on the phone. Open the page in its browser, type the PIN, and you're in. No account, no cloud, free and open source.
@@ -25,7 +27,7 @@ I was about to spend $150 on an Elgato Stream Deck. I asked Claude to turn my ph
 
 ## Install it with your AI
 
-You need Windows 10 or 11, a phone or tablet on the same Wi-Fi and [Node.js](https://nodejs.org) 22 or newer.
+You need Windows 10 or 11, a phone or tablet on your home Wi-Fi and [Node.js](https://nodejs.org) 22 or newer. The PC can be on Wi-Fi or on an Ethernet cable.
 
 Paste this into Claude Code, Codex or another AI coding app on your PC:
 
@@ -76,7 +78,8 @@ Side Station is free. If you like it:
 
 ## Good to know
 
-- Use it on your home Wi-Fi only. The connection between the phone and the PC is not encrypted.
+- **It only works on your home network.** The phone or tablet has to be on your home Wi-Fi. The PC can be on the same Wi-Fi or plugged into the same router with an Ethernet cable. On mobile data or another Wi-Fi it won't connect.
+- Don't use it on public or shared Wi-Fi. The connection between the phone and the PC is not encrypted.
 - A paired phone can open and close the apps you picked, change the volume and press your Discord mute shortcut.
 - It has been used on Windows with an iPhone and an iPad. Android phones have not been tested, and the PC has to run Windows.
 - It comes without a guarantee. It is not connected to OBS, Elgato, Discord, Google, Pear Desktop or any other company named here.
