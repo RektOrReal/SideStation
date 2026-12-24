@@ -101,7 +101,7 @@
       (d.sonar ? opt('radio', 'mixer', 'sonar', 'SteelSeries Sonar', 'Installed. Faders for Game, Chat, Media, Aux and Mic. Works in Classic and Streamer mode; Sonar must be on in SteelSeries GG.', mix === 'sonar') : '') +
       opt('radio', 'mixer', 'windows', 'Windows volume mixer', 'Works on any PC. A fader for each app making sound, plus the PC volume.', mix === 'windows');
 
-    const ytDesc = d.pearApi ? 'Full remote: like, shuffle, repeat and up next.'
+    const ytDesc = d.pearApi ? 'Full remote: like, shuffle, repeat and up next. The first time, click <b>Allow</b> when this PC asks about deck-agent.'
       : 'Basic controls. For like, shuffle and up next, turn on <b>Plugins → API Server</b> in YouTube Music and reopen this page.';
     const players = [['ytmusic', 'YouTube Music', ytDesc, d.ytmusic || d.pearApi], ['spotify', 'Spotify', 'Play, pause, skip, seek, volume and the cover.', d.spotify],
       ['chrome', 'Chrome', 'Music or videos playing in a Chrome tab.', d.chrome], ['edge', 'Edge', 'Music or videos playing in an Edge tab.', d.edge],
