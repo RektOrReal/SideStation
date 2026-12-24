@@ -1,0 +1,52 @@
+/* Shared "liquid glass" material + album-driven color. theme.js sets --accent / --tint from the cover. */
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #e3122d; }
+@property --tint   { syntax: '<color>'; inherits: true; initial-value: #2a070d; }
+:root{
+  --accent-ink:#fff;
+  --text:#f5f5f7; --dim:rgba(235,235,245,.66); --faint:rgba(235,235,245,.34);
+  --edge:rgba(255,255,255,.17);
+  --ok:#30d158;
+  color-scheme:dark;
+  transition:--accent 1s ease, --tint 1s ease; /* the whole UI eases to the new cover's colors */
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#060608;color:var(--text);overscroll-behavior:none;overflow:hidden;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
+
+/* backdrop: two stacked copies of the cover so a new song cross-fades in */
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:var(--tint)}
+.bg-art{position:absolute;inset:-15%;background:center/cover no-repeat;opacity:0;
+  filter:blur(64px) saturate(1.7) brightness(.62);transform:scale(1.1);transition:opacity 1.1s ease}
+.bg-art.on{opacity:1}
+.bg::after{content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(80% 60% at 12% 0%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 65%),
+    radial-gradient(70% 60% at 100% 100%, color-mix(in srgb, var(--tint) 70%, transparent), transparent 70%),
+    linear-gradient(to bottom, rgba(6,6,8,.10), rgba(6,6,8,.50))}
+
+/* the material: frosted, saturated, with a bright top edge where light catches it */
+.glass{
+  background:
+    radial-gradient(120% 70% at 18% -12%, rgba(255,255,255,.20), transparent 55%),
+    linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,.035) 48%, rgba(255,255,255,.06));
+  -webkit-backdrop-filter:blur(26px) saturate(185%); backdrop-filter:blur(26px) saturate(185%);
+  border:1px solid var(--edge);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32), inset 0 -1px 0 rgba(255,255,255,.04), 0 14px 34px rgba(0,0,0,.30);
+}
+/* a pressed glass surface gets brighter, like Apple's lensing on touch */
+.glass:active{background-color:rgba(255,255,255,.08)}
+.solid-accent{background:var(--accent);color:var(--accent-ink);border-color:transparent;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 12px 28px color-mix(in srgb, var(--accent) 35%, rgba(0,0,0,.4))}
+
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%) translateY(140px);
+  padding:11px 18px;border-radius:18px;font-size:14px;font-weight:600;z-index:30;transition:transform .35s cubic-bezier(.2,.9,.3,1);max-width:90%}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+@media (prefers-reduced-transparency:reduce){
+  .glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1c1c21}
+  .bg-art{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  :root{transition:none} .bg-art,.toast{transition:none}
+}

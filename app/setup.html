@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/glass.css">
+<title>Side Station setup</title>
+<style>
+  html,body{overflow:auto;-webkit-user-select:auto;user-select:auto}
+  main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:40px 20px 80px}
+  h1{font-size:40px;font-weight:800;letter-spacing:-.035em;margin:0;line-height:1.05} h1 span{color:var(--accent)}
+  .lede{color:var(--dim);font-size:16px;margin:10px 0 28px;line-height:1.5}
+  .card{border-radius:28px;padding:24px;margin-bottom:16px}
+  .card h2{font-size:19px;font-weight:750;letter-spacing:-.01em;margin:0 0 4px}
+  .card .hint{color:var(--dim);font-size:14px;line-height:1.5;margin:0 0 16px}
+  .phone{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center}
+  .url{font:700 22px/1.3 ui-monospace,Consolas,monospace;word-break:break-all}
+  .pin{text-align:center;padding:4px 0 4px 24px;border-left:1px solid rgba(255,255,255,.12)} .pin b{display:block;font-size:40px;letter-spacing:6px;font-variant-numeric:tabular-nums} .pin small{color:var(--dim);font-size:13px}
+  ol{margin:14px 0 0;padding-left:20px;color:var(--dim);font-size:14px;line-height:1.7}
+  .opts{display:grid;gap:10px}
+  .opt{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);cursor:pointer}
+  .opt:has(input:checked){border-color:color-mix(in srgb, var(--accent) 70%, transparent);background:color-mix(in srgb, var(--accent) 14%, rgba(255,255,255,.04))}
+  .opt input{accent-color:var(--accent);width:18px;height:18px;margin:2px 0 0;flex:none}
+  .opt b{display:block;font-size:15px;font-weight:650} .opt span{display:block;color:var(--dim);font-size:13px;line-height:1.45;margin-top:2px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+  .keys{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .keybox{min-width:240px;padding:13px 16px;border-radius:16px;border:1px solid var(--edge);background:rgba(0,0,0,.3);color:var(--text);font:600 16px/1.2 inherit;font-family:inherit;text-align:left;cursor:pointer}
+  .keybox:focus{outline:2px solid var(--accent);outline-offset:2px}
+  .btn{border:0;border-radius:16px;padding:13px 20px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;color:var(--text);background:rgba(255,255,255,.12)}
+  .btn.solid-accent{color:var(--accent-ink);background:var(--accent)}
+  .save{position:sticky;bottom:16px;display:flex;align-items:center;gap:16px;padding:14px 16px;border-radius:24px;margin-top:22px}
+  .save .btn{padding:15px 28px;font-size:16px} .save #msg{color:var(--dim);font-size:14px}
+  .muted{color:var(--dim);font-size:14px}
+  @media (max-width:560px){ .phone{grid-template-columns:1fr} .pin{border-left:0;padding:0} h1{font-size:32px} }
+</style>
+</head>
+<body>
+<script src="/theme.js"></script>
+<main>
+  <h1>Side Station setup<span>.</span></h1>
+  <p class="lede">Pick what your phone controls. Everything below was found on this PC; you can come back here any time from the <b>Side Station Setup</b> shortcut on the desktop.</p>
+
+  <section class="card glass">
+    <h2>Your phone</h2>
+    <div class="phone">
+      <div><div class="url" id="urls">Looking…</div>
+        <ol><li>Connect the phone to the same Wi-Fi as this PC.</li><li>Open the address above in Safari and enter the PIN.</li>
+          <li>Tap Share, then <b>Add to Home Screen</b>.</li><li>Open the new icon and enter the PIN once more.</li></ol></div>
+      <div class="pin"><small>Pairing PIN</small><b id="pin">······</b><small>new each time Side Station starts</small></div>
+    </div>
+  </section>
+
+  <section class="card glass"><h2>Mixer</h2><p class="hint">The volume faders on the phone.</p><div class="opts" id="mixer"></div></section>
+  <section class="card glass"><h2>Music</h2><p class="hint">What the music tile and remote control.</p><div class="opts" id="music"></div></section>
+  <section class="card glass"><h2>App tiles</h2><p class="hint">Tap to open, hold to close.</p><div class="grid" id="apps"></div></section>
+
+  <section class="card glass" id="discordCard" hidden>
+    <h2>Discord mute</h2>
+    <p class="hint">Side Station mutes your mic by pressing a Discord shortcut for you. Set the same shortcut in both places:</p>
+    <ol style="margin:0 0 16px"><li>In Discord: <b>User Settings → Keybinds → Add a Keybind</b>, action <b>Toggle Mute</b>, then press the shortcut below.</li>
+      <li>Close Discord's settings: shortcuts don't work while they're open.</li><li>Press <b>Test</b>. Your mic should mute; press it again to unmute.</li></ol>
+    <div class="keys"><button class="keybox" id="keybox" title="Click, then press the shortcut">Ctrl + Shift + Alt + M</button>
+      <button class="btn" id="testBtn">Test</button><span class="muted" id="keyMsg">Click the box and press a new shortcut to change it.</span></div>
+  </section>
+
+  <section class="card glass" id="claudeCard" hidden>
+    <h2>Claude Code</h2>
+    <label class="opt"><input type="checkbox" id="claude"><div><b>Show the Claude page</b><span>Lists your Claude Code sessions. To answer their requests from the phone, also run <b>Claude on Side Station - turn on</b> in the Side Station folder.</span></div></label>
+  </section>
+
+  <section class="card glass"><h2>Support the creator</h2>
+    <p class="hint">Side Station is free. New versions are posted on X by @RektOrReal.</p>
+    <a class="btn solid-accent" style="display:inline-block;text-decoration:none" href="https://x.com/intent/follow?screen_name=RektOrReal" target="_blank" rel="noopener">Follow @RektOrReal</a></section>
+
+  <div class="save glass"><button class="btn solid-accent" id="saveBtn">Save</button><span id="msg">Nothing saved yet.</span></div>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Deck': '1' }, body: JSON.stringify(body) })
+    .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status); return j; });
+  const opt = (type, name, value, title, desc, checked) =>
+    `<label class="opt"><input type="${type}" name="${name}" value="${value}"${checked ? ' checked' : ''}><div><b>${esc(title)}</b>${desc ? `<span>${desc}</span>` : ''}</div></label>`;
+
+  const KEYNAME = { 16: 'Shift', 17: 'Ctrl', 18: 'Alt', 32: 'Space', 186: ';', 187: '=', 188: ',', 189: '-', 190: '.', 191: '/', 192: '`', 219: '[', 220: '\\', 221: ']', 222: "'" };
+  const keyName = k => KEYNAME[k] || (k >= 112 && k <= 123 ? 'F' + (k - 111) : k >= 48 && k <= 90 ? String.fromCharCode(k) : 'Key ' + k);
+  let keys = [17, 16, 18, 77];
+  const showKeys = () => { $('keybox').textContent = keys.map(keyName).join(' + '); };
+
+  async function load(){
+    const s = await fetch('/api/setup').then(r => r.json());
+    const d = s.detected, cur = s.current, fresh = !s.done;
+    $('urls').innerHTML = s.urls.length ? s.urls.map(esc).join('<br>') : 'No network found. Is this PC on Wi-Fi or Ethernet?';
+    $('pin').textContent = s.pin;
+
+    const mix = fresh ? (d.waveLink ? 'wavelink' : d.sonar ? 'sonar' : 'windows') : cur.mixer;
+    $('mixer').innerHTML =
+      (d.waveLink ? opt('radio', 'mixer', 'wavelink', 'Elgato Wave Link', 'Installed. Faders for every Wave Link channel and mix.', mix === 'wavelink') : '') +
+      (d.sonar ? opt('radio', 'mixer', 'sonar', 'SteelSeries Sonar', 'Installed. Faders for Game, Chat, Media, Aux and Mic. Works in Classic and Streamer mode; Sonar must be on in SteelSeries GG.', mix === 'sonar') : '') +
+      opt('radio', 'mixer', 'windows', 'Windows volume mixer', 'Works on any PC. A fader for each app making sound, plus the PC volume.', mix === 'windows');
+
+    const ytDesc = d.pearApi ? 'Full remote: like, shuffle, repeat and up next.'
+      : 'Basic controls. For like, shuffle and up next, turn on <b>Plugins → API Server</b> in YouTube Music and reopen this page.';
+    const players = [['ytmusic', 'YouTube Music', ytDesc, d.ytmusic || d.pearApi], ['spotify', 'Spotify', 'Play, pause, skip, seek, volume and the cover.', d.spotify],
+      ['chrome', 'Chrome', 'Music or videos playing in a Chrome tab.', d.chrome], ['edge', 'Edge', 'Music or videos playing in an Edge tab.', d.edge],
+      ['any', 'Whatever is playing', 'Follows the last app that played something.', true]].filter(p => p[3]);
+    const mus = fresh ? players[0][0] : cur.music;
+    $('music').innerHTML = players.map(p => opt('radio', 'music', p[0], p[1], p[2], p[0] === mus)).join('');
+
+    const apps = [['discord', 'Discord'], ['steam', 'Steam'], ['spotify', 'Spotify'], ['ytmusic', 'YouTube Music'], ['chrome', 'Chrome'], ['edge', 'Edge']].filter(x => d[x[0]]);
+    $('apps').innerHTML = apps.length ? apps.map(x => opt('checkbox', 'app', x[0], x[1], '', fresh || cur.apps.includes(x[0]))).join('')
+      : '<p class="muted">None of the supported apps were found.</p>';
+
+    $('discordCard').hidden = !d.discord; keys = cur.discordMuteKeys || keys; showKeys();
+    $('claudeCard').hidden = !d.claude; $('claude').checked = fresh ? !!d.claude : cur.claude;
+    $('msg').textContent = fresh ? 'Check the choices, then save.' : 'Saved settings loaded.';
+  }
+
+  // shortcut capture: modifiers plus one key, in the order Windows will press them
+  $('keybox').addEventListener('keydown', e => {
+    e.preventDefault();
+    if ([16, 17, 18, 91, 92].includes(e.keyCode)) return;
+    const k = [...(e.ctrlKey ? [17] : []), ...(e.shiftKey ? [16] : []), ...(e.altKey ? [18] : []), e.keyCode];
+    if (k.length < 2) { $('keyMsg').textContent = 'Use at least one of Ctrl, Shift or Alt with a key.'; return; }
+    keys = k; showKeys(); $('keyMsg').textContent = 'Set the same shortcut in Discord, then press Test.';
+  });
+  $('testBtn').onclick = () => post('/api/setup/discord-test', { keys }).then(() => { $('keyMsg').textContent = 'Sent. Did the mic icon in Discord change? Press Test again to undo.'; },
+    e => { $('keyMsg').textContent = e.message; });
+
+  $('saveBtn').onclick = async () => {
+    const val = n => (document.querySelector(`input[name=${n}]:checked`) || {}).value;
+    $('msg').textContent = 'Saving…';
+    try {
+      await post('/api/setup/save', { mixer: val('mixer'), music: val('music'), apps: [...document.querySelectorAll('input[name=app]:checked')].map(x => x.value),
+        discordMuteKeys: $('discordCard').hidden ? undefined : keys, claude: $('claude').checked });
+      $('msg').textContent = 'Saved. Open the address above on your phone.';
+    } catch (e) { $('msg').textContent = 'Not saved: ' + e.message; }
+  };
+  load().catch(() => { $('msg').textContent = 'Can’t reach Side Station on this PC. Is it running?'; });
+})();
+</script>
+</body>
+</html>

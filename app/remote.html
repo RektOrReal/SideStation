@@ -1,0 +1,369 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="YTM Remote">
+<meta name="theme-color" content="#060608">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="stylesheet" href="/glass.css">
+<title>Remote</title>
+<style>
+  .app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;
+    padding:calc(env(safe-area-inset-top) + 8px) 18px calc(env(safe-area-inset-bottom) + 12px);max-width:520px;margin:0 auto}
+  header{display:flex;align-items:center;gap:10px;height:44px;flex:none}
+  .status{display:flex;align-items:center;gap:7px;height:32px;padding:0 13px;border-radius:999px;font-size:12px;font-weight:600;color:var(--dim);margin-right:auto}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--faint)}
+  .dot.on{background:var(--ok)} .dot.wait{background:#ffd60a} .dot.demo{background:var(--accent)}
+  .iconbtn{border:0;background:none;color:var(--dim);padding:8px;border-radius:50%;display:grid;place-items:center;font:inherit}
+  .round{width:40px;height:40px;padding:0;color:var(--text);border-radius:50%}
+  svg{width:24px;height:24px;fill:currentColor}
+  .round svg{width:22px;height:22px}
+
+  .art-wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:14px 0}
+  .art{width:min(100%,44vh);aspect-ratio:1;border-radius:26px;background:rgba(255,255,255,.06) center/cover no-repeat;
+    box-shadow:0 30px 60px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.08);
+    transition:transform .5s cubic-bezier(.2,.9,.3,1), background-image .4s}
+  .art.paused{transform:scale(.88)}
+  .art.empty{display:grid;place-items:center;color:var(--faint)}
+  .art.empty svg{width:30%;height:30%}
+
+  /* the player is one glass slab floating over the blurred cover */
+  .side{border-radius:30px;padding:18px 18px 14px}
+  .meta{display:flex;align-items:center;gap:6px}
+  .titles{flex:1;min-width:0}
+  .title{font-size:21px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .artist{font-size:15px;color:var(--dim);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .like{color:var(--dim)} .like.active{color:var(--accent)}
+  .progress{margin-top:14px}
+  .bar{position:relative;height:28px;display:flex;align-items:center;touch-action:none}
+  .track{position:relative;width:100%;height:6px;border-radius:6px;background:rgba(255,255,255,.16);transition:height .2s}
+  .fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--accent)}
+  .knob{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .2s}
+  .bar.drag .track{height:10px} .bar.drag .knob{transform:scale(1.3)}
+  .times{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--dim);font-variant-numeric:tabular-nums}
+  .controls{display:flex;align-items:center;justify-content:space-between;margin:10px 0 6px}
+  .ctl{border:0;background:none;color:var(--text);padding:10px;border-radius:50%;display:grid;place-items:center;transition:transform .2s cubic-bezier(.2,.9,.3,1)}
+  .ctl:active{transform:scale(.86);transition-duration:.06s}
+  .ctl svg{width:40px;height:40px}
+  .ctl.small svg{width:24px;height:24px}
+  .ctl.small{color:var(--dim)} .ctl.small.active{color:var(--accent)}
+  .play{width:80px;height:80px} .play svg{width:38px;height:38px}
+  .ctl.solid-accent{background:var(--accent);color:var(--accent-ink)}
+  .rpt{position:relative}
+  .rpt .one{position:absolute;top:7px;right:5px;font-size:9px;font-weight:800;color:var(--accent);display:none}
+  .rpt.mode-ONE .one{display:block}
+  .volume{display:flex;align-items:center;gap:8px;margin-top:4px}
+  .volume .bar{flex:1}
+  .basic .like,.basic #shuffleBtn,.basic #repeatBtn,.basic .upnext{visibility:hidden} .basic .upnext{display:none !important}
+  .upnext{margin-top:12px;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:20px;min-height:58px}
+  .upnext .thumb{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.08) center/cover;flex:none}
+  .upnext .lbl{font-size:11px;color:var(--accent);font-weight:800;letter-spacing:.06em}
+  .upnext .t{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .upnext .txt{min-width:0;flex:1}
+  @media (orientation:landscape) and (max-height:500px){
+    .app{flex-direction:row;flex-wrap:wrap;gap:0 24px;max-width:none;
+      padding:calc(env(safe-area-inset-top) + 4px) calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 18px)}
+    header{width:100%;height:42px}
+    .art-wrap{flex:0 0 auto;height:calc(100% - 42px);padding:8px 0}
+    .art{width:auto;height:100%}
+    .side{flex:1;min-width:0;align-self:center;display:flex;flex-direction:column;justify-content:center;padding:16px 20px 10px}
+    .upnext{display:none !important} /* JS sets inline display; landscape has no room */
+  }
+</style>
+</head>
+<body>
+<script src="/theme.js"></script>
+
+<div class="app">
+  <header>
+    <button class="iconbtn round glass" id="deckBtn" title="Back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15.4 5.4 14 4l-8 8 8 8 1.4-1.4L8.8 12z"/></svg></button>
+    <div class="status glass"><span class="dot" id="dot"></span><span id="statusText">Connectingâ€¦</span></div>
+    <div style="display:flex">
+      <button class="iconbtn round glass" id="lockBtn" title="Keep screen on"><svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM2 13h2a1 1 0 0 0 0-2H2a1 1 0 0 0 0 2zm18 0h2a1 1 0 0 0 0-2h-2a1 1 0 0 0 0 2zM11 2v2a1 1 0 0 0 2 0V2a1 1 0 0 0-2 0zm0 18v2a1 1 0 0 0 2 0v-2a1 1 0 0 0-2 0zM5.99 4.58a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41L5.99 4.58zm12.37 12.37a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41l-1.06-1.06zm1.06-10.96a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06zM7.05 18.36a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06z"/></svg></button>
+    </div>
+  </header>
+
+  <div class="art-wrap"><div class="art empty paused" id="art"><svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg></div></div>
+
+  <div class="side glass">
+    <div class="meta">
+      <div class="titles">
+        <div class="title" id="title">Nothing playing</div>
+        <div class="artist" id="artist">Connecting to your PCâ€¦</div>
+      </div>
+      <button class="iconbtn like" id="dislikeBtn" title="Dislike"><svg viewBox="0 0 24 24"><path d="M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z"/></svg></button>
+      <button class="iconbtn like" id="likeBtn" title="Like"><svg viewBox="0 0 24 24"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg></button>
+    </div>
+
+    <div class="progress">
+      <div class="bar" id="seekBar"><div class="track"><div class="fill" id="seekFill" style="width:0"></div><div class="knob" id="seekKnob" style="left:0"></div></div></div>
+      <div class="times"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
+    </div>
+
+    <div class="controls">
+      <button class="ctl small" id="shuffleBtn" title="Shuffle"><svg viewBox="0 0 24 24"><path d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg></button>
+      <button class="ctl" id="prevBtn" title="Previous"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+      <button class="ctl play solid-accent" id="playBtn" title="Play/Pause"><svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
+      <button class="ctl" id="nextBtn" title="Next"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
+      <button class="ctl small rpt" id="repeatBtn" title="Repeat"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg><span class="one">1</span></button>
+    </div>
+
+    <div class="volume">
+      <button class="iconbtn" id="muteBtn" title="Mute"><svg viewBox="0 0 24 24" id="volIcon"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></button>
+      <div class="bar" id="volBar"><div class="track"><div class="fill" id="volFill" style="width:50%"></div><div class="knob" id="volKnob" style="left:50%"></div></div></div>
+      <span style="width:34px;text-align:right;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums" id="volTxt">50</span>
+    </div>
+
+    <div class="upnext glass" id="upnext" style="display:none">
+      <div class="thumb" id="nextThumb"></div>
+      <div class="txt"><div class="lbl">UP NEXT</div><div class="t" id="nextTitle"></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast glass" id="toast"></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const store = {
+    get(k, d){ try { const v = localStorage.getItem('ytmr.' + k); return v === null ? d : v; } catch { return d; } },
+    set(k, v){ try { localStorage.setItem('ytmr.' + k, v); } catch {} },
+    del(k){ try { localStorage.removeItem('ytmr.' + k); } catch {} }
+  };
+  const DEMO = location.protocol !== 'http:' || new URLSearchParams(location.search).has('demo');
+
+  // ---------- state ----------
+  const S = { song:null, playing:false, pos:0, posAt:Date.now(), dur:0, vol:50, muted:false,
+              repeat:'NONE', shuffle:false, like:null, connected:false };
+  let es = null, pollTimer = null, seeking = false, volDragging = false, NAME = 'the music app';
+
+  // ---------- UI helpers ----------
+  const fmt = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = String(s%60).padStart(2,'0'); return h ? `${h}:${String(m).padStart(2,'0')}:${x}` : `${m}:${x}`; };
+  let toastT;
+  const toast = t => { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2200); };
+  const setStatus = (cls, txt) => { $('dot').className = 'dot ' + cls; $('statusText').textContent = txt; };
+  const haptic = () => { try { navigator.vibrate && navigator.vibrate(8); } catch {} };
+
+  const PLAY = '<path d="M8 5v14l11-7z"/>', PAUSE = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+  const VOL_ON = $('volIcon').innerHTML, VOL_OFF = '<path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/>';
+
+  function currentPos(){ return S.playing ? S.pos + (Date.now() - S.posAt)/1000 : S.pos; }
+
+  function renderSong(){
+    const s = S.song;
+    const art = $('art');
+    if (s && s.title){
+      $('title').textContent = s.title;
+      $('artist').textContent = [s.artist, s.album].filter(Boolean).join(' آ· ');
+      const img = s.imageSrc || (s.videoId ? `https://i.ytimg.com/vi/${s.videoId}/hqdefault.jpg` : '');
+      if (img){ art.classList.remove('empty'); art.innerHTML = ''; art.style.backgroundImage = `url("${img}")`; ArtTheme.apply(img); }
+      else if (s.demoArt){ art.classList.remove('empty'); art.innerHTML = ''; art.style.backgroundImage = s.demoArt; }
+      S.dur = s.songDuration || S.dur;
+      if ('mediaSession' in navigator){ try { navigator.mediaSession.metadata = new MediaMetadata({ title:s.title, artist:s.artist||'', album:s.album||'', artwork: img ? [{src:img, sizes:'512x512'}] : [] }); } catch {} }
+    } else {
+      $('title').textContent = 'Nothing playing';
+      $('artist').textContent = S.connected ? 'Start a song on your PC' : 'Play something in ' + NAME + ' on your PC';
+    }
+    $('tDur').textContent = fmt(S.dur);
+  }
+  function renderPlay(){
+    $('playIcon').innerHTML = S.playing ? PAUSE : PLAY;
+    $('art').classList.toggle('paused', !S.playing);
+  }
+  function renderVol(){
+    const v = S.muted ? 0 : S.vol;
+    if (!volDragging){ $('volFill').style.width = v + '%'; $('volKnob').style.left = v + '%'; $('volTxt').textContent = Math.round(v); }
+    $('volIcon').innerHTML = S.muted || S.vol === 0 ? VOL_OFF : VOL_ON;
+  }
+  function renderModes(){
+    $('shuffleBtn').classList.toggle('active', !!S.shuffle);
+    const r = $('repeatBtn'); r.classList.toggle('active', S.repeat && S.repeat !== 'NONE');
+    r.classList.toggle('mode-ONE', S.repeat === 'ONE');
+    $('likeBtn').classList.toggle('active', S.like === 'LIKE');
+    $('dislikeBtn').classList.toggle('active', S.like === 'DISLIKE');
+  }
+  function tick(){
+    if (!seeking){
+      const p = Math.min(currentPos(), S.dur || Infinity);
+      const pct = S.dur ? (p / S.dur) * 100 : 0;
+      $('seekFill').style.width = pct + '%'; $('seekKnob').style.left = pct + '%';
+      $('tCur').textContent = fmt(p);
+    }
+    requestAnimationFrame(tick);
+  }
+  const renderAll = () => { renderSong(); renderPlay(); renderVol(); renderModes(); };
+
+  // ---------- API ----------
+  async function api(method, path, body){
+    if (DEMO) return demoApi(method, path, body);
+    // goes through Side Station, which holds the YT Music token; pairing is a cookie
+    const res = await fetch('/api/pear' + path, { method, headers: body !== undefined ? { 'Content-Type':'application/json' } : {},
+      body: body !== undefined ? JSON.stringify(body) : undefined });
+    if (res.status === 401){ location.href = '/'; throw new Error('auth'); } // not paired: deck shows the PIN screen
+    if (!res.ok){ const j = await res.json().catch(() => ({})); throw new Error(j.error || 'HTTP ' + res.status); }
+    if (res.status === 204) return null;
+    const ct = res.headers.get('content-type') || '';
+    return ct.includes('json') ? res.json() : null;
+  }
+  const act = (method, path, body) => api(method, path, body).catch(e => { if (e.message !== 'auth') toast(e.message); });
+
+  async function refreshAll(){
+    const [song, vol, rep, shuf, like] = await Promise.all([
+      api('GET','/song').catch(()=>null), api('GET','/volume').catch(()=>null),
+      api('GET','/repeat-mode').catch(()=>null), api('GET','/shuffle').catch(()=>null),
+      api('GET','/like-state').catch(()=>null)]);
+    if (song){ S.song = song; S.playing = !song.isPaused; S.pos = song.elapsedSeconds || 0; S.posAt = Date.now(); S.dur = song.songDuration || 0; }
+    if (vol){ S.vol = vol.state ?? S.vol; S.muted = !!vol.isMuted; }
+    if (rep && rep.mode) S.repeat = rep.mode;
+    if (shuf) S.shuffle = !!shuf.state;
+    if (like) S.like = like.state;
+    renderAll(); loadUpNext();
+  }
+  async function refreshLike(){ const l = await api('GET','/like-state').catch(()=>null); if (l){ S.like = l.state; renderModes(); } }
+  async function loadUpNext(){
+    const n = await api('GET','/queue/next').catch(()=>null);
+    const box = $('upnext');
+    if (!n || !n.title){ box.style.display = 'none'; return; }
+    const title = typeof n.title === 'string' ? n.title : (n.title.runs ? n.title.runs.map(r=>r.text).join('') : '');
+    const by = n.shortBylineText && n.shortBylineText.runs ? n.shortBylineText.runs.map(r=>r.text).join('') : '';
+    const th = n.thumbnail && n.thumbnail.thumbnails ? n.thumbnail.thumbnails.slice(-1)[0].url : (typeof n.thumbnail === 'string' ? n.thumbnail : '');
+    $('nextTitle').textContent = by ? `${title} â€” ${by}` : title;
+    $('nextThumb').style.backgroundImage = th ? `url("${th}")` : '';
+    box.style.display = title ? 'flex' : 'none';
+  }
+
+  // ---------- live updates ----------
+  // The agent relays YT Music's live events over one EventSource, which reconnects on its own.
+  // If YT Music has no live feed (status.pearLive false), fall back to polling.
+  function connectEvents(){
+    es && es.close();
+    es = new EventSource('/api/events');
+    es.addEventListener('status', e => {
+      const st = JSON.parse(e.data);
+      S.connected = st.pearLive; NAME = st.musicName || 'the music app';
+      // any other player goes through Windows' media controls: no like, shuffle, repeat or queue there
+      document.body.classList.toggle('basic', st.music === 'system');
+      if (st.pearLive){ stopPolling(); setStatus('on', 'Connected'); refreshAll().catch(()=>{}); }
+      else { startPolling(); setStatus('wait', 'Waiting for ' + NAME + 'â€¦'); renderSong(); }
+    });
+    es.onerror = () => { S.connected = false; setStatus('', 'PC offline'); };
+    es.addEventListener('pear', e => {
+      let m; try { m = JSON.parse(e.data); } catch { return; }
+      switch (m.type){
+        case 'PLAYER_INFO':
+          if (m.song) S.song = m.song;
+          S.playing = !!m.isPlaying; S.muted = !!m.muted;
+          if (typeof m.volume === 'number') S.vol = m.volume;
+          if (m.repeat) S.repeat = m.repeat;
+          S.shuffle = !!m.shuffle;
+          if (typeof m.position === 'number'){ S.pos = m.position; S.posAt = Date.now(); }
+          if (S.song) S.dur = S.song.songDuration || S.dur;
+          renderAll(); refreshLike(); loadUpNext(); break;
+        case 'VIDEO_CHANGED':
+          S.song = m.song || S.song; S.pos = m.position || 0; S.posAt = Date.now();
+          S.dur = (S.song && S.song.songDuration) || 0;
+          renderSong(); refreshLike(); setTimeout(loadUpNext, 800); break;
+        case 'PLAYER_STATE_CHANGED':
+          S.playing = !!m.isPlaying; if (typeof m.position === 'number'){ S.pos = m.position; S.posAt = Date.now(); }
+          renderPlay(); break;
+        case 'POSITION_CHANGED':
+          if (typeof m.position === 'number'){ S.pos = m.position; S.posAt = Date.now(); } break;
+        case 'VOLUME_CHANGED':
+          if (typeof m.volume === 'number') S.vol = m.volume; S.muted = !!m.muted; renderVol(); break;
+        case 'REPEAT_CHANGED': S.repeat = m.repeat; renderModes(); break;
+        case 'SHUFFLE_CHANGED': S.shuffle = !!m.shuffle; renderModes(); break;
+      }
+    });
+  }
+  let polled = false;
+  async function poll(){
+    const ok = await api('GET','/song').then(() => true, () => false);
+    if (ok){ await refreshAll(); if (!S.connected) setStatus('wait', 'Connected (polling)'); }
+    else if (!S.connected) setStatus('', NAME + ' not reachable');
+  }
+  function startPolling(){ if (pollTimer) return; if (!polled){ polled = true; poll(); } pollTimer = setInterval(poll, 2000); }
+  function stopPolling(){ clearInterval(pollTimer); pollTimer = null; }
+
+  function start(){
+    if (DEMO){ startDemo(); return; }
+    setStatus('wait', 'Connectingâ€¦');
+    connectEvents();
+  }
+  $('deckBtn').onclick = () => { location.href = '/'; };
+
+  // ---------- controls ----------
+  $('playBtn').onclick = () => { haptic(); S.pos = currentPos(); S.posAt = Date.now(); S.playing = !S.playing; renderPlay(); act('POST','/toggle-play'); };
+  $('nextBtn').onclick = () => { haptic(); act('POST','/next'); };
+  $('prevBtn').onclick = () => { haptic(); act('POST','/previous'); };
+  $('shuffleBtn').onclick = () => { haptic(); S.shuffle = !S.shuffle; renderModes(); act('POST','/shuffle'); };
+  $('repeatBtn').onclick = () => { haptic(); const order = ['NONE','ALL','ONE']; S.repeat = order[(order.indexOf(S.repeat)+1)%3]; renderModes(); act('POST','/switch-repeat', { iteration:1 }); };
+  $('likeBtn').onclick = () => { haptic(); S.like = S.like === 'LIKE' ? 'INDIFFERENT' : 'LIKE'; renderModes(); act('POST','/like').then(() => setTimeout(refreshLike, 600)); };
+  $('dislikeBtn').onclick = () => { haptic(); S.like = S.like === 'DISLIKE' ? 'INDIFFERENT' : 'DISLIKE'; renderModes(); act('POST','/dislike').then(() => setTimeout(refreshLike, 600)); };
+  $('muteBtn').onclick = () => { haptic(); S.muted = !S.muted; renderVol(); act('POST','/toggle-mute'); };
+
+  function dragBar(bar, onMove, onEnd, onStart){
+    const pct = e => { const r = bar.querySelector('.track').getBoundingClientRect(); const x = (e.touches ? e.touches[0].clientX : e.clientX); return Math.min(1, Math.max(0, (x - r.left) / r.width)); };
+    let last = 0;
+    const down = e => { e.preventDefault(); onStart && onStart(); bar.classList.add('drag'); last = pct(e); onMove(last);
+      const mv = ev => { ev.preventDefault(); last = pct(ev); onMove(last); };
+      const up = () => { bar.classList.remove('drag'); window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); onEnd(last); };
+      window.addEventListener('pointermove', mv, { passive:false }); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); };
+    bar.addEventListener('pointerdown', down, { passive:false });
+  }
+  dragBar($('seekBar'),
+    p => { const t = p * (S.dur||0); $('seekFill').style.width = p*100 + '%'; $('seekKnob').style.left = p*100 + '%'; $('tCur').textContent = fmt(t); },
+    p => { const t = Math.round(p * (S.dur||0)); S.pos = t; S.posAt = Date.now(); seeking = false; act('POST','/seek-to', { seconds:t }); },
+    () => { seeking = true; });
+  let volSendT = 0;
+  dragBar($('volBar'),
+    p => { const v = Math.round(p*100); $('volFill').style.width = v + '%'; $('volKnob').style.left = v + '%'; $('volTxt').textContent = v;
+           const now = Date.now(); if (now - volSendT > 120){ volSendT = now; act('POST','/volume', { volume:v }); } },
+    p => { const v = Math.round(p*100); S.vol = v; S.muted = false; volDragging = false; renderVol(); act('POST','/volume', { volume:v }); },
+    () => { volDragging = true; });
+
+  // keep screen awake (great as a desk display)
+  let wakeLock = null;
+  async function toggleWake(){
+    try {
+      if (wakeLock){ await wakeLock.release(); wakeLock = null; $('lockBtn').style.color = ''; toast('Screen can sleep'); store.set('wake','0'); return; }
+      wakeLock = await navigator.wakeLock.request('screen'); $('lockBtn').style.color = 'var(--accent)'; toast('Screen will stay on'); store.set('wake','1');
+      wakeLock.addEventListener('release', () => { if (document.visibilityState !== 'visible') return; wakeLock = null; $('lockBtn').style.color = ''; });
+    } catch { toast('Keep-awake not supported here'); }
+  }
+  $('lockBtn').onclick = toggleWake;
+  document.addEventListener('visibilitychange', async () => {
+    if (document.visibilityState === 'visible'){
+      if (store.get('wake','0') === '1' && !wakeLock){ try { wakeLock = await navigator.wakeLock.request('screen'); $('lockBtn').style.color = 'var(--accent)'; } catch {} }
+      if (!DEMO){ refreshAll().catch(()=>{}); if (!es || es.readyState === 2) connectEvents(); }
+    }
+  });
+
+  // ---------- demo mode (preview without a PC) ----------
+  const DEMO_SONGS = [
+    { title:'Midnight Drive', artist:'Neon Atlas', album:'Afterglow', songDuration:214, demoArt:'linear-gradient(135deg,#e3122d,#3a0610 60%,#0a0a0c)' },
+    { title:'Desert Lights', artist:'Sahra', album:'Dunes', songDuration:188, demoArt:'linear-gradient(160deg,#ff8a3d,#b3122a 55%,#1a0508)' },
+    { title:'Static Bloom', artist:'Kairo', album:'Signals', songDuration:241, demoArt:'linear-gradient(200deg,#6d5dfc,#e3122d 70%)' }];
+  let demoIdx = 0;
+  function startDemo(){
+    setStatus('demo', 'Demo preview');
+    S.connected = true; S.song = DEMO_SONGS[0]; S.dur = S.song.songDuration; S.playing = true; S.pos = 37; S.posAt = Date.now(); S.vol = 64;
+    renderAll(); $('nextTitle').textContent = DEMO_SONGS[1].title + ' â€” ' + DEMO_SONGS[1].artist; $('nextThumb').style.backgroundImage = DEMO_SONGS[1].demoArt; $('upnext').style.display = 'flex';
+  }
+  function demoApi(method, path, body){
+    const go = d => { demoIdx = (demoIdx + d + DEMO_SONGS.length) % DEMO_SONGS.length; S.song = DEMO_SONGS[demoIdx]; S.dur = S.song.songDuration; S.pos = 0; S.posAt = Date.now(); S.like = null; renderAll();
+      const n = DEMO_SONGS[(demoIdx+1)%DEMO_SONGS.length]; $('nextTitle').textContent = n.title + ' â€” ' + n.artist; $('nextThumb').style.backgroundImage = n.demoArt; };
+    if (path === '/next') go(1); else if (path === '/previous') go(-1);
+    return Promise.resolve(null);
+  }
+
+  requestAnimationFrame(tick);
+  start();
+})();
+</script>
+</body>
+</html>

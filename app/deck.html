@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Side Station">
+<meta name="theme-color" content="#060608">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="stylesheet" href="/glass.css">
+<title>Side Station</title>
+<style>
+  .app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;max-width:720px;margin:0 auto;
+    padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 10px)}
+  header{display:flex;align-items:center;gap:10px;height:50px;flex:none}
+  header h1{font-size:30px;margin:0;font-weight:800;letter-spacing:-.035em;line-height:1;flex:1}
+  header h1 span{color:var(--accent)}
+  .round{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--text);padding:0;font:inherit}
+  .round svg{width:22px;height:22px;fill:currentColor}
+  .back{display:none} .sub .back{display:grid}
+  .status{display:flex;align-items:center;gap:7px;height:32px;padding:0 13px;border-radius:999px;font-size:12px;font-weight:600;color:var(--dim)}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--faint)}
+  .dot.on{background:var(--ok)} .dot.wait{background:#ffd60a} .dot.off{background:#ff453a}
+  main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 0 8px}
+  .page{display:none} .page.on{display:block}
+  .label{font-size:13px;font-weight:700;color:var(--dim);margin:18px 6px 9px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
+
+  /* tiles */
+  .tile{position:relative;aspect-ratio:1;border-radius:26px;color:var(--text);padding:14px;text-align:left;font:inherit;overflow:hidden;
+    display:flex;flex-direction:column;justify-content:space-between;
+    transition:transform .28s cubic-bezier(.2,.9,.3,1), background-color .3s ease, color .3s ease}
+  .tile:active{transform:scale(.94);transition-duration:.08s}
+  .tile .ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:none;background:center/cover no-repeat;
+    background-color:color-mix(in srgb, var(--accent) 24%, rgba(255,255,255,.06));color:color-mix(in srgb, var(--accent) 55%, #fff);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+  .tile .ic.art{box-shadow:0 6px 16px rgba(0,0,0,.35)}
+  .tile svg{width:22px;height:22px;fill:currentColor}
+  .tile .name{font-size:15px;font-weight:650;letter-spacing:-.01em;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .tile .sub{font-size:12px;color:var(--dim);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tile .pip{position:absolute;top:16px;right:16px;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.18)}
+  .tile:not(.apptile) .pip{display:none}
+  .tile.running .pip{background:var(--ok)}
+  .tile.hot{background:var(--accent);color:var(--accent-ink);border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .tile.hot .ic{background-color:rgba(0,0,0,.16);color:inherit}
+  .tile.hot .sub{color:inherit;opacity:.78}
+  .tile.flash{animation:flash .5s ease}
+  @keyframes flash{0%{box-shadow:0 0 0 0 var(--accent)}100%{box-shadow:0 0 0 16px transparent}}
+  .tile .hold{position:absolute;left:14px;right:14px;bottom:8px;height:3px;border-radius:3px;background:var(--accent);transform:scaleX(0);transform-origin:left}
+  .tile.holding .hold{transform:scaleX(1);transition:transform .6s linear}
+  .tile.disabled{opacity:.45}
+
+  /* mixer */
+  .seg{display:flex;border-radius:18px;padding:4px;gap:4px}
+  .seg button{flex:1;border:0;background:none;color:var(--dim);font:inherit;font-size:14px;font-weight:650;padding:10px 8px;border-radius:14px;transition:background-color .25s,color .25s}
+  .seg button.on{background:rgba(255,255,255,.18);color:var(--text);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+  .strips{display:flex;gap:10px;margin-top:12px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
+  .strip{flex:1 0 66px;max-width:98px;scroll-snap-align:start;border-radius:26px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:9px}
+  .strip.master{border-color:color-mix(in srgb, var(--accent) 60%, transparent)}
+  .strip .ic{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.1) center/cover no-repeat;display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--dim)}
+  .strip .ic svg{width:20px;height:20px;fill:var(--accent)}
+  .strip .nm{font-size:11px;font-weight:650;text-align:center;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .strip .pct{font-size:12px;font-weight:600;color:var(--dim);font-variant-numeric:tabular-nums}
+  .fader{position:relative;width:48px;height:min(44vh,330px);border-radius:17px;background:rgba(0,0,0,.34);touch-action:none;overflow:hidden;
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.07)}
+  .fader .fill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(0deg, var(--accent), color-mix(in srgb, var(--accent) 62%, #fff))}
+  .fader .fill::after{content:"";position:absolute;left:12px;right:12px;top:6px;height:4px;border-radius:4px;background:rgba(255,255,255,.75)}
+  .strip.muted .fader .fill{background:rgba(255,255,255,.16)}
+  .mute{width:48px;height:38px;border-radius:13px;border:0;background:rgba(255,255,255,.09);color:var(--dim);display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+  .mute svg{width:20px;height:20px;fill:currentColor}
+  .strip.muted .mute{background:var(--accent);color:var(--accent-ink)}
+  .empty{color:var(--dim);font-size:15px;padding:30px 12px;text-align:center;border-radius:22px}
+
+  /* monitor */
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .stat{border-radius:26px;padding:16px;display:flex;flex-direction:column;gap:10px;min-height:118px;justify-content:space-between}
+  .stat .k{font-size:13px;font-weight:700;color:var(--dim)}
+  .stat .v{font-size:38px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+  .stat .v small{font-size:15px;font-weight:650;color:var(--dim);margin-left:3px;letter-spacing:0}
+  .stat .x{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums;margin-top:4px}
+  .stat .meter{height:6px;border-radius:6px;background:rgba(255,255,255,.14);overflow:hidden}
+  .stat .meter i{display:block;height:100%;border-radius:6px;background:var(--accent);transition:width .6s ease}
+  .stat.warn .meter i{background:#ff9f0a} .stat.crit .meter i{background:#ff453a}
+
+  /* claude command center */
+  .cl{display:grid;gap:12px}
+  .req{border-radius:26px;padding:16px;display:flex;flex-direction:column;gap:12px;border-color:color-mix(in srgb, var(--accent) 60%, transparent)}
+  .req .who{font-size:13px;font-weight:700;color:var(--dim)} .req .tool{font-size:19px;font-weight:750;letter-spacing:-.01em;margin-top:2px}
+  .req pre{margin:0;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;max-height:96px;overflow:auto;
+    padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.32)}
+  .req .btns{display:flex;gap:10px} .req button{flex:1;height:52px;border-radius:16px;border:0;font:inherit;font-size:16px;font-weight:700}
+  .req .deny{background:rgba(255,255,255,.13);color:var(--text)}
+  .sess{border-radius:22px;padding:14px 16px;display:flex;align-items:center;gap:12px}
+  .sess .sd{width:10px;height:10px;border-radius:50%;background:var(--faint);flex:none}
+  .sess.working .sd{background:var(--ok);animation:pulse 1.6s ease-in-out infinite} .sess.waiting .sd{background:#ffd60a}
+  .sess .t{min-width:0;flex:1} .sess .p,.sess .d{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sess .p{font-size:16px;font-weight:700} .sess .d{font-size:12px;color:var(--dim);margin-top:2px}
+  .sess .st{font-size:12px;font-weight:700;color:var(--dim);flex:none}
+  @keyframes pulse{50%{opacity:.35}}
+  @media (prefers-reduced-motion:reduce){ .sess.working .sd{animation:none} }
+
+  /* pairing */
+  .pair{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:24px}
+  .pair.on{display:flex}
+  .pair .card{width:100%;max-width:360px;border-radius:32px;padding:28px 24px;text-align:center;display:flex;flex-direction:column;align-items:center}
+  .pair h2{margin:0 0 6px;font-size:26px;letter-spacing:-.02em} .pair p{color:var(--dim);margin:0 0 20px;font-size:15px;line-height:1.45}
+  .pair input{width:100%;padding:14px;border-radius:16px;border:1px solid var(--edge);background:rgba(0,0,0,.3);color:var(--text);font-size:30px;letter-spacing:10px;text-align:center;font-variant-numeric:tabular-nums;-webkit-user-select:text;user-select:text}
+  .pair button{margin-top:14px;width:100%;padding:15px;border-radius:16px;font-size:17px;font-weight:700;border:0}
+  .pair .err{color:#ff6961;min-height:20px;margin-top:12px;font-size:14px}
+
+  @media (prefers-reduced-motion:reduce){ .tile{transition:none} .tile.flash{animation:none} }
+  /* landscape phone (the main way the deck is used): everything fits on one screen */
+  @media (orientation:landscape) and (max-height:520px){
+    .app{max-width:none;padding:calc(env(safe-area-inset-top) + 4px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 16px)}
+    header{height:42px} header h1{font-size:26px}
+    main{padding:6px 0 0}
+    #home .label{display:none}
+    #home.on{display:grid;grid-template-columns:repeat(6,1fr);gap:12px} #home .grid{display:contents} /* all tiles share one 6x2 grid */
+
+    #home .tile{aspect-ratio:auto;height:calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 42px - 32px) / 2);min-height:92px}
+    .cl{grid-template-columns:1fr 1fr;align-items:start}
+    #monitor.on{height:100%} .stats{grid-template-columns:repeat(4,1fr);height:100%;grid-auto-rows:1fr} .stat{min-height:0;padding:13px 15px} .stat .v{font-size:34px}
+    #mixer.on{display:flex;gap:12px;height:100%}
+    #mixer .seg{flex-direction:column;width:124px;flex:none;align-self:flex-start}
+    #mixer .seg button{text-align:left;padding:12px}
+    .strips{flex:1;margin-top:0;padding-bottom:0}
+    .strip{flex:1 0 72px;max-width:none;padding:9px 6px;gap:7px}
+    .strip .nm{display:none}
+    .fader{width:56px;height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 196px)}
+  }
+</style>
+</head>
+<body>
+<script src="/theme.js"></script>
+<div class="app" id="app">
+  <header>
+    <button class="round back glass" id="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15.4 5.4 14 4l-8 8 8 8 1.4-1.4L8.8 12z"/></svg></button>
+    <h1 id="title">Side Station<span>.</span></h1>
+    <div class="status glass"><span class="dot wait" id="dot"></span><span id="statusText">Connecting…</span></div>
+  </header>
+  <main>
+    <section class="page on" id="home">
+      <div class="label">Quick</div>
+      <div class="grid" id="quick"></div>
+      <div class="label">Apps</div>
+      <div class="grid" id="apps"></div>
+    </section>
+    <section class="page" id="monitor"><div class="stats" id="stats"></div></section>
+    <section class="page" id="claude"><div class="cl" id="cl"></div></section>
+    <section class="page" id="mixer">
+      <div class="seg glass" id="mixSeg"></div>
+      <div class="strips" id="strips"></div>
+    </section>
+  </main>
+</div>
+
+<div class="pair" id="pair">
+  <div class="card glass">
+    <h2>Pair this phone</h2>
+    <p>Enter the 6-digit PIN shown on the Side Station Setup page on your PC.</p>
+    <input id="pin" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••">
+    <button id="pairBtn" class="solid-accent">Pair</button>
+    <div class="err" id="pairErr"></div>
+  </div>
+</div>
+<div class="toast glass" id="toast"></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let toastT; const toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('show'), 2200); };
+  const haptic = () => { try { navigator.vibrate && navigator.vibrate(8); } catch {} };
+
+  const I = {
+    micOff:'<path d="M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23A6.9 6.9 0 0 0 19 11zm-4.02.17c0-.06.02-.11.02-.17V5a3 3 0 0 0-6 0v.18l5.98 5.99zM4.27 3 3 4.27l6.01 6.01V11a3 3 0 0 0 3 3c.22 0 .44-.03.65-.08l1.66 1.66A5.5 5.5 0 0 1 12 16.1 5.3 5.3 0 0 1 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28a7 7 0 0 0 2.54-.9L19.73 21 21 19.73 4.27 3z"/>',
+    chip:'<path d="M9 3v2H7a2 2 0 0 0-2 2v2H3v2h2v2H3v2h2v2a2 2 0 0 0 2 2h2v2h2v-2h2v2h2v-2h2a2 2 0 0 0 2-2v-2h2v-2h-2v-2h2V9h-2V7a2 2 0 0 0-2-2h-2V3h-2v2h-2V3H9zm-2 4h10v10H7V7zm2 2v6h6V9H9z"/>',
+    term:'<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 4v10h16V8H4zm2.5 2.5L10 13l-3.5 2.5-1-1.4 1.6-1.1-1.6-1.1 1-1.4zM11 15h6v1.6h-6V15z"/>',
+    mic:'<path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/>',
+    headset:'<path d="M12 2a9 9 0 0 0-9 9v7a3 3 0 0 0 3 3h3v-8H5v-2a7 7 0 0 1 14 0v2h-4v8h3a3 3 0 0 0 3-3v-7a9 9 0 0 0-9-9z"/>',
+    headsetOff:'<path d="M12 4a7 7 0 0 1 7 7v2h-1.17L19 14.17V11a7 7 0 0 0-.3-2L20.2 7.5A9 9 0 0 1 21 11v7c0 .26-.03.5-.1.74L17.17 15H15v4.59L3.71 8.29 2.29 9.71l19 19 1.42-1.42L19.83 24 3.29 2.29 1.88 3.71l2.27 2.26A8.96 8.96 0 0 0 3 11v7a3 3 0 0 0 3 3h3v-8H5v-2c0-.93.18-1.82.5-2.64L19.3 22.13 20.7 20.7 3.29 3.29"/>',
+    music:'<path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/>',
+    sliders:'<path d="M7 3h2v8H7zM6 13h4v2H6zm1 4h2v4H7zm8-14h2v4h-2zm-1 6h4v2h-4zm1 4h2v8h-2z"/>',
+    game:'<path d="M21.58 16.09 20.3 7.2A4 4 0 0 0 16.35 4H7.65A4 4 0 0 0 3.7 7.2l-1.28 8.89A2.5 2.5 0 0 0 4.9 19c.66 0 1.3-.26 1.77-.73L9 16h6l2.32 2.27c.47.47 1.11.73 1.77.73a2.5 2.5 0 0 0 2.49-2.91zM11 11H9v2H8v-2H6v-1h2V8h1v2h2v1zm4-1a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm2 3a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/>',
+    globe:'<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.93 6h-2.95a15.6 15.6 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.93 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14a8.2 8.2 0 0 1 0-4h3.38a16.5 16.5 0 0 0 0 4H4.26zm.81 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.99 7.99 0 0 1 5.07 16zm2.95-8H5.07a7.99 7.99 0 0 1 4.33-3.56A15.6 15.6 0 0 0 8.02 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82A13.8 13.8 0 0 1 12 19.96zM14.34 14H9.66a14.7 14.7 0 0 1 0-4h4.68a14.7 14.7 0 0 1 0 4zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56zM16.36 14a16.5 16.5 0 0 0 0-4h3.38a8.2 8.2 0 0 1 0 4h-3.38z"/>',
+    app:'<path d="M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z"/>',
+    vol:'<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>',
+    volOff:'<path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/>',
+    eye:'<path d="M12 5C6.5 5 2.7 8.6 1 12c1.7 3.4 5.5 7 11 7s9.3-3.6 11-7c-1.7-3.4-5.5-7-11-7zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/>',
+    bulbOff:'<path d="M3.27 2 2 3.27l5.2 5.2A5 5 0 0 0 7 10c0 1.9 1.06 3.55 2.62 4.4L10 16h4l.12-.6 6.61 6.6L22 20.73 3.27 2zM12 3a7 7 0 0 0-4.27 1.46l1.43 1.43A5 5 0 0 1 17 10c0 .96-.27 1.85-.74 2.6l1.44 1.45A7 7 0 0 0 12 3zM9 18v1a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-1H9z"/>',
+  };
+  const svg = p =>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+  const APP_ICON = { discord: I.headset, steam: I.game, chrome: I.globe, edge: I.globe, ytmusic: I.music, spotify: I.music };
+  const mixName = () => S.status.mixerName || 'Mixer';
+
+  const S = { apps: [], wl: { connected:false, channels:[], mixes:[] }, status:{}, cl:{ sessions:[], pending:[] }, mon:null, song:null, mix: null, online:false };
+  try { S.mix = localStorage.getItem('deck.mix'); } catch {}
+
+  async function post(path, body){
+    const r = await fetch(path, { method:'POST', headers: body ? {'Content-Type':'application/json'} : {}, body: body ? JSON.stringify(body) : undefined });
+    if (r.status === 401) { showPair(); throw new Error('not paired'); }
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'HTTP ' + r.status); }
+  }
+  const act = (path, body) => post(path, body).catch(e => { if (e.message !== 'not paired') toast(e.message); });
+
+  // ---------- home ----------
+  function tile({ icon, art, name, sub, cls = '', onTap, onHold }){
+    const ic = art ? `<span class="ic art" style="background-image:url('${esc(art)}')"></span>` : `<span class="ic">${svg(icon)}</span>`;
+    const t = el('button', 'tile glass ' + cls, `${ic}<div><div class="name">${esc(name)}</div><div class="sub">${esc(sub || '')}</div></div><span class="pip"></span><span class="hold"></span>`);
+    let holdT = null, held = false;
+    t.addEventListener('pointerdown', () => { held = false; if (!onHold) return; t.classList.add('holding');
+      holdT = setTimeout(() => { held = true; t.classList.remove('holding'); haptic(); onHold(); }, 600); });
+    const cancel = () => { clearTimeout(holdT); t.classList.remove('holding'); };
+    t.addEventListener('pointerup', cancel); t.addEventListener('pointerleave', cancel); t.addEventListener('pointercancel', cancel);
+    t.addEventListener('click', () => { if (held) return; haptic(); onTap && onTap(t); });
+    t.addEventListener('contextmenu', e => e.preventDefault());
+    return t;
+  }
+  const discordCh = () => S.wl.channels.find(c => /discord/i.test(c.name) || c.apps.some(a => /discord/i.test(a)));
+  // mute state for one mix (the one shown in the mixer) when the channel has it, else overall
+  const chMix = (c, mixId) => (c.mixes || []).find(m => m.id === mixId || m.mixId === mixId);
+  const chMuted = c => { const m = chMix(c, curMix()); return m ? m.isMuted : c.isMuted; };
+
+  function renderHome(){
+    const q = $('quick'); q.innerHTML = '';
+    if (S.status.discord !== false){ // Discord tiles only when Discord was picked in setup
+    const micMuted = !!S.status.discordMuted; // tracked by the agent; hold to fix it if you muted inside Discord
+    q.append(tile({ icon: micMuted ? I.micOff : I.mic, name: 'Discord Mic', sub: micMuted ? 'Muted' : 'On', cls: micMuted ? 'hot' : '',
+      onTap: () => { S.status.discordMuted = !micMuted; renderHome(); act('/api/discord/toggle-mute'); },
+      onHold: () => { toast('Mic display fixed (no key sent)'); act('/api/discord/resync'); } }));
+    const dc = discordCh();
+    if (dc){
+      // "Discord audio" mutes the whole Discord channel (every mix) so you stop hearing chat
+      const muted = dc.isMuted;
+      q.append(tile({ icon: muted ? I.volOff : I.headset, name: 'Discord Audio', sub: muted ? 'Muted' : 'On', cls: muted ? 'hot' : '',
+        onTap: () => { dc.isMuted = !muted; renderHome(); act('/api/wavelink/channel', { id: dc.id, isMuted: !muted }); } }));
+    } else q.append(tile({ icon: I.headset, name: 'Discord Audio', sub: S.wl.connected ? 'No Discord channel' : mixName() + ' offline', cls: 'disabled' }));
+    }
+    const s = S.song && S.song.title ? S.song : null; // now playing: cover + title instead of a generic icon
+    q.append(tile({ icon: I.music, art: s ? artOf(s) : null, name: s ? s.title : (S.status.musicName || 'Music'), sub: s ? (s.artist || 'Now playing') : 'Remote',
+      onTap: () => { location.href = '/ytm'; } }));
+    q.append(tile({ icon: I.sliders, name: 'Mixer', sub: S.wl.connected ? `${S.wl.channels.length} channels` : mixName() + ' offline', cls: S.wl.connected ? '' : 'disabled', onTap: () => go('mixer') }));
+
+    const need = S.cl.pending.length || S.cl.sessions.filter(x => x.state === 'waiting').length, busy = S.cl.sessions.filter(x => x.state === 'working').length;
+    if (S.status.claude !== false) q.append(tile({ icon: I.term, name: 'Claude', cls: need ? 'hot' : '', onTap: () => go('claude'),
+      sub: need ? need + ' need' + (need > 1 ? '' : 's') + ' you' : busy ? busy + ' working' : S.cl.sessions.length ? 'All idle' : 'No sessions' }));
+    const mt = tile({ icon: I.chip, name: 'PC Monitor', sub: monSub(), onTap: () => go('monitor') }); mt.id = 'monTile'; q.append(mt);
+    // RGB profiles saved in config.json; the PC presses the buttons in L-Connect and MSI Center, which takes a few seconds
+    const RGB = { off: { name: 'RGB Off', icon: I.bulbOff } };
+    for (const id of S.status.rgbProfiles || []){
+      const p = RGB[id] || { name: id, icon: I.chip }, on = S.status.rgb === id, busy = S.rgbBusy === id;
+      q.append(tile({ icon: p.icon, name: p.name, sub: busy ? 'Switching…' : on ? 'Active' : 'Tap to switch', cls: on ? 'hot' : '',
+        onTap: () => { if (S.rgbBusy) return toast('Still switching…'); S.rgbBusy = id; renderHome();
+          post('/api/rgb/' + id).catch(e => { if (e.message !== 'not paired') toast(e.message); }).finally(() => { S.rgbBusy = null; renderHome(); }); } }));
+    }
+
+    const a = $('apps'); a.innerHTML = '';
+    for (const app of S.apps){
+      a.append(tile({ icon: APP_ICON[app.id] || I.app, name: app.name, sub: app.running ? 'Running' : 'Tap to open', cls: 'apptile' + (app.running ? ' running' : ''),
+        onTap: () => { if (app.running) { toast('Hold to close ' + app.name); return; } toast('Opening ' + app.name + '…'); act(`/api/apps/${app.id}/launch`); },
+        onHold: app.running ? () => { toast('Closing ' + app.name + '…'); act(`/api/apps/${app.id}/close`); } : null }));
+    }
+  }
+
+  // ---------- claude command center ----------
+  const CL_STATE = { working: 'Working', waiting: 'Needs you', idle: 'Idle' };
+  function renderClaude(){
+    const box = $('cl'); box.innerHTML = '';
+    for (const r of S.cl.pending){
+      const c = el('div', 'req glass', `<div><div class="who">${esc(r.project || 'Claude')} wants to use</div><div class="tool">${esc(r.tool)}</div></div><pre>${esc(r.summary)}</pre><div class="btns"><button class="deny">Deny</button><button class="solid-accent">Allow once</button></div>`);
+      const answer = allow => { haptic(); S.cl.pending = S.cl.pending.filter(x => x.id !== r.id); renderClaude(); renderHome(); act('/api/claude/answer', { id: r.id, allow }); };
+      c.querySelector('.deny').onclick = () => answer(false); c.querySelector('.solid-accent').onclick = () => answer(true);
+      box.append(c);
+    }
+    for (const s of S.cl.sessions)
+      box.append(el('div', 'sess glass ' + s.state, `<span class="sd"></span><div class="t"><div class="p">${esc(s.title || s.project || 'Session')}</div><div class="d">${esc(s.prompt || s.cwd || '')}</div></div><span class="st">${CL_STATE[s.state] || ''}${s.agents ? ' · ' + s.agents + ' agent' + (s.agents > 1 ? 's' : '') : ''}</span>`));
+    if (!box.children.length) box.append(el('div', 'empty glass', 'No Claude sessions yet. They show up here as soon as one does something.'));
+  }
+  function setClaude(c){ S.cl = c; renderHome(); if ($('claude').classList.contains('on')) renderClaude(); }
+
+  // ---------- monitor ----------
+  const monSub = () => { const m = S.mon; if (!m) return 'Live stats'; return (m.gpu ? `${m.gpu.temp}° · ` : "") + `CPU ${m.cpu}%`; };
+  const gb = b => (b / 1073741824).toFixed(1);
+  function renderMonitor(){
+    const m = S.mon, box = $('stats'); if (!m) { box.innerHTML = '<div class="empty glass">Waiting for the PC…</div>'; return; }
+    const cards = [{ k: 'CPU load', v: m.cpu, u: '%', pct: m.cpu },
+      { k: 'Memory', v: gb(m.ramUsed), u: 'GB', pct: 100 * m.ramUsed / m.ramTotal, x: 'of ' + gb(m.ramTotal) + ' GB' }];
+    if (m.gpu){ const g = m.gpu;
+      cards.unshift({ k: 'GPU temperature', v: g.temp, u: '°C', pct: g.temp, x: g.name, lvl: g.temp >= 85 ? 'crit' : g.temp >= 75 ? 'warn' : '' }, { k: 'GPU load', v: g.load, u: '%', pct: g.load });
+      cards.push({ k: 'Video memory', v: (g.memUsed / 1024).toFixed(1), u: 'GB', pct: 100 * g.memUsed / g.memTotal, x: 'of ' + (g.memTotal / 1024).toFixed(0) + ' GB' },
+        { k: 'GPU power', v: Math.round(g.power), u: 'W', pct: g.power / 3.6 }, { k: 'GPU fan', v: g.fan ?? 0, u: '%', pct: g.fan ?? 0 });
+    }
+    // update in place so the bars animate instead of being rebuilt every 2 s
+    if (box.querySelectorAll('.stat').length !== cards.length) box.innerHTML = cards.map(() => '<div class="stat glass"><div class="k"></div><div><div class="v"></div><div class="x"></div></div><div class="meter"><i></i></div></div>').join('');
+    cards.forEach((c, i) => { const e = box.children[i]; e.className = 'stat glass ' + (c.lvl || '');
+      e.querySelector('.k').textContent = c.k; e.querySelector('.v').innerHTML = esc(c.v) + '<small>' + c.u + '</small>';
+      e.querySelector('.x').textContent = c.x || ''; e.querySelector('.meter i').style.width = Math.max(0, Math.min(100, c.pct)) + '%'; });
+  }
+  function setMon(m){ S.mon = m; const s = document.querySelector('#monTile .sub'); if (s) s.textContent = monSub(); if ($('monitor').classList.contains('on')) renderMonitor(); }
+
+  // ---------- mixer ----------
+  const curMix = () => (S.wl.mixes.find(m => m.id === S.mix) || S.wl.mixes[0] || {}).id;
+  let dragging = null; // id of the strip being dragged; incoming updates skip it
+  function fader(value, onChange){
+    const f = el('div', 'fader', '<div class="fill"></div>'); const fill = f.firstChild;
+    const set = v => { fill.style.height = (v * 100) + '%'; };
+    set(value);
+    let lastSent = 0, pend = null;
+    const val = e => { const r = f.getBoundingClientRect(); return Math.min(1, Math.max(0, (r.bottom - e.clientY) / r.height)); };
+    f.addEventListener('pointerdown', e => {
+      e.preventDefault(); f.setPointerCapture(e.pointerId); const v = val(e); set(v); onChange(v, false);
+      const mv = ev => { const v = val(ev); set(v); f.dispatchEvent(new CustomEvent('v', { detail: v })); pend = v;
+        const now = Date.now(); if (now - lastSent > 80) { lastSent = now; onChange(v, false); } };
+      const up = () => { f.removeEventListener('pointermove', mv); f.removeEventListener('pointerup', up); f.removeEventListener('pointercancel', up); if (pend != null) onChange(pend, true); pend = null; };
+      f.addEventListener('pointermove', mv); f.addEventListener('pointerup', up); f.addEventListener('pointercancel', up);
+    });
+    return f;
+  }
+  function strip({ key, name, iconHtml, iconUrl, level, muted, master, onLevel, onMute }){
+    const s = el('div', 'strip glass' + (muted ? ' muted' : '') + (master ? ' master' : ''));
+    const ic = el('div', 'ic', iconUrl ? '' : iconHtml); if (iconUrl) ic.style.backgroundImage = `url("${iconUrl}")`; const nm = el('div', 'nm', esc(name)); const pct = el('div', 'pct', Math.round(level * 100));
+    const f = fader(level, (v, end) => { dragging = end ? null : key; pct.textContent = Math.round(v * 100); onLevel(v); });
+    f.addEventListener('v', e => { pct.textContent = Math.round(e.detail * 100); });
+    const m = el('button', 'mute', svg(muted ? I.volOff : I.vol)); m.setAttribute('aria-label', 'Mute ' + name);
+    m.onclick = () => { haptic(); onMute(!muted); };
+    s.append(ic, nm, f, pct, m); return s;
+  }
+  function renderMixer(){
+    if (dragging) return; // don't rebuild under the finger
+    const seg = $('mixSeg'); seg.innerHTML = '';
+    const mixId = curMix();
+    for (const m of S.wl.mixes){
+      const b = el('button', m.id === mixId ? 'on' : '', esc(m.name));
+      b.onclick = () => { S.mix = m.id; try { localStorage.setItem('deck.mix', m.id); } catch {} renderMixer(); };
+      seg.append(b);
+    }
+    const box = $('strips'); box.innerHTML = '';
+    if (!S.wl.connected){ box.append(el('div', 'empty glass', S.status.mixerName === 'Wave Link' ? 'Wave Link isn’t reachable. Open Wave Link on your PC.' : 'The mixer isn’t reachable. Is Side Station running on your PC?')); return; }
+    const mix = S.wl.mixes.find(m => m.id === mixId);
+    if (mix) box.append(strip({ key: 'mix:' + mix.id, name: mix.name, master: true, iconHtml: svg(I.sliders), level: mix.level, muted: mix.isMuted,
+      onLevel: v => act('/api/wavelink/mix', { id: mix.id, level: v }),
+      onMute: mu => { mix.isMuted = mu; renderMixer(); act('/api/wavelink/mix', { id: mix.id, isMuted: mu }); } }));
+    for (const c of S.wl.channels){
+      const cm = chMix(c, mixId);
+      const level = cm ? cm.level : c.level, muted = cm ? cm.isMuted : c.isMuted;
+      const iconUrl = c.hasIcon ? '/api/wavelink/icon/' + encodeURIComponent(c.id) : null;
+      box.append(strip({ key: c.id, name: c.name, iconHtml: esc((c.name || '?')[0]), iconUrl, level, muted,
+        onLevel: v => act('/api/wavelink/channel', cm ? { id: c.id, mixes: [{ mixId, level: v }] } : { id: c.id, level: v }),
+        onMute: mu => { if (cm) cm.isMuted = mu; else c.isMuted = mu; renderMixer();
+          act('/api/wavelink/channel', cm ? { id: c.id, mixes: [{ mixId, isMuted: mu }] } : { id: c.id, isMuted: mu }); } }));
+    }
+  }
+
+  // ---------- navigation ----------
+  const TITLES = { mixer: 'Mixer', monitor: 'PC Monitor', claude: 'Claude' };
+  function go(page){
+    document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === page));
+    $('app').classList.toggle('sub', page !== 'home');
+    $('title').innerHTML = TITLES[page] || 'Side Station<span>.</span>';
+    if (page === 'mixer') renderMixer();
+    if (page === 'monitor') renderMonitor();
+    if (page === 'claude') renderClaude();
+    if (location.hash !== (page === 'home' ? '' : '#' + page)) history.replaceState(null, '', page === 'home' ? location.pathname : '#' + page);
+  }
+  $('back').onclick = () => go('home');
+
+  // ---------- connection ----------
+  function setStatus(){
+    const d = $('dot'), t = $('statusText');
+    if (!S.online){ d.className = 'dot off'; t.textContent = 'PC offline'; return; }
+    d.className = 'dot ' + (S.wl.connected ? 'on' : 'wait'); t.textContent = S.wl.connected ? 'Connected' : 'No ' + mixName();
+  }
+  const render = () => { renderHome(); if ($('mixer').classList.contains('on')) renderMixer(); setStatus(); };
+  const artOf = s => s && (s.imageSrc || (s.videoId ? `https://i.ytimg.com/vi/${s.videoId}/hqdefault.jpg` : ''));
+  function setSong(song){ S.song = song; ArtTheme.apply(artOf(song)); renderHome(); }
+  async function loadSong(){ try { const r = await fetch('/api/pear/song'); if (r.status === 200) setSong(await r.json()); } catch {} }
+
+  let es = null;
+  function connect(){
+    es && es.close();
+    es = new EventSource('/api/events');
+    es.onopen = () => { S.online = true; setStatus(); };
+    es.addEventListener('apps', e => { S.apps = JSON.parse(e.data); renderHome(); });
+    es.addEventListener('wavelink', e => { S.wl = JSON.parse(e.data); render(); });
+    es.addEventListener('status', e => { S.status = JSON.parse(e.data); render(); });
+    es.addEventListener('claude', e => setClaude(JSON.parse(e.data)));
+    es.addEventListener('monitor', e => setMon(JSON.parse(e.data)));
+    es.addEventListener('pear', e => { const m = JSON.parse(e.data); if (m.song && (m.type === 'PLAYER_INFO' || m.type === 'VIDEO_CHANGED')) setSong(m.song);
+      else if (m.type === 'PLAYER_INFO' && S.status.music === 'system') setSong(null); }); // player closed
+    es.onerror = () => { S.online = false; setStatus(); }; // EventSource retries on its own
+  }
+  async function start(){
+    try {
+      const r = await fetch('/api/state');
+      if (r.status === 401) return showPair();
+      const j = await r.json(); S.apps = j.apps; S.wl = j.wavelink; S.status = j.status; S.mon = j.monitor; S.cl = j.claude; S.online = true;
+      render(); connect(); loadSong();
+    } catch { S.online = false; setStatus(); setTimeout(start, 3000); }
+  }
+  function showPair(){ $('pair').classList.add('on'); setTimeout(() => $('pin').focus(), 50); }
+  $('pairBtn').onclick = async () => {
+    $('pairErr').textContent = '';
+    const r = await fetch('/pair', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ pin: $('pin').value.trim() }) }).catch(() => null);
+    if (r && r.ok){ $('pair').classList.remove('on'); start(); return; }
+    const j = r ? await r.json().catch(() => ({})) : {}; $('pairErr').textContent = j.error || 'Can’t reach the PC';
+  };
+  $('pin').addEventListener('keydown', e => { if (e.key === 'Enter') $('pairBtn').click(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (!es || es.readyState === 2)) start(); });
+
+  go(TITLES[location.hash.slice(1)] ? location.hash.slice(1) : 'home');
+  renderHome(); start();
+})();
+</script>
+</body>
+</html>
