@@ -56,7 +56,7 @@ https://github.com/RektOrReal/SideStation
 2. في البرنامج شغّل **Plugins > API Server**.
 3. افتح صفحة إعدادات Side Station واختار **YouTube Music** واضغط Save.
 
-Spotify وChrome وEdge وغيرهم يشتغلون بالتحكم الأساسي.
+برامج ثانية مثل Spotify وChrome وEdge تشتغل بالتحكم الأساسي.
 
 ## خلّه على كيفك
 
@@ -72,7 +72,7 @@ Spotify وChrome وEdge وغيرهم يشتغلون بالتحكم الأساس�
 
 ## ادعم صاحب التطبيق
 
-Side Station مجاني. إذا عيبك:
+التطبيق مجاني. إذا عيبك:
 
 - **[تابع @RektOrReal على X](https://x.com/intent/follow?screen_name=RektOrReal).** النسخ اليديدة تنزل هناك أول.
 - **قولي شو الزر اللي أضيفه المرة الياية.** رد على X أو [افتح issue](https://github.com/RektOrReal/SideStation/issues).
