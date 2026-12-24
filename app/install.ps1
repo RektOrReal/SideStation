@@ -6,7 +6,7 @@ $reinstall = Test-Path (Join-Path $dest 'config.json')
 $node = $null
 if (-not (Test-Path (Join-Path $src 'SideStation.exe'))) {
   $node = (Get-Command node.exe -ErrorAction SilentlyContinue | Select-Object -First 1).Source
-  if (-not $node -or [int]((& $node -p 'process.versions.node.split(".")[0]')) -lt 22) { Write-Warning 'This needs Node.js 22 or newer. Install it from nodejs.org, then run this again.'; exit 1 }
+  if (-not $node -or [int]((& $node -p 'process.versions.node.split(".")[0]')) -lt 22) { Write-Warning 'This needs Node.js 22 or newer. The easy way: use SideStation.zip from github.com/RektOrReal/SideStation/releases, it has Node inside. Or install Node.js from nodejs.org and run this again.'; exit 1 }
 }
 Write-Host 'Installing Side Station...'
 Get-Process SideStation -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe } | Stop-Process -Force
