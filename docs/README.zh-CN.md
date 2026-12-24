@@ -52,6 +52,7 @@
 1. 从[它的 GitHub 页面](https://github.com/pear-devs/pear-desktop/releases/latest)下载。
 2. 在应用里打开 **Plugins > API Server** 。
 3. 打开 Side Station 的设置页面，选择 **YouTube Music** ，然后点击 Save。
+4. 在手机上打开音乐页面。第一次打开时，电脑上会弹出窗口，询问是否允许 **deck-agent** 。点击 **Allow** （允许）。
 
 Spotify、Chrome、Edge 和其他播放器可以使用基本控制。
 

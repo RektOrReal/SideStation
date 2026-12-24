@@ -52,6 +52,7 @@ Uso [Pear Desktop](https://github.com/pear-devs/pear-desktop), una app de YouTub
 1. Descárgala de [su página de GitHub](https://github.com/pear-devs/pear-desktop/releases/latest).
 2. En la app, activa **Plugins > API Server**.
 3. Abre la página de configuración de Side Station, elige **YouTube Music** y pulsa Save.
+4. Abre la página de música en el móvil. La primera vez, un aviso en el PC pide permiso para **deck-agent**. Pulsa **Allow** (Permitir).
 
 Spotify, Chrome, Edge y otros reproductores funcionan con los controles básicos.
 

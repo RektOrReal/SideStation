@@ -52,6 +52,7 @@ J'utilise [Pear Desktop](https://github.com/pear-devs/pear-desktop), une applica
 1. Téléchargez-la sur [sa page GitHub](https://github.com/pear-devs/pear-desktop/releases/latest).
 2. Dans l'application, activez **Plugins > API Server**.
 3. Ouvrez la page de configuration de Side Station, choisissez **YouTube Music** et cliquez sur Save.
+4. Ouvrez la page musique sur le téléphone. La première fois, un message sur le PC demande d'autoriser **deck-agent**. Cliquez sur **Allow** (Autoriser).
 
 Spotify, Chrome, Edge et d'autres lecteurs fonctionnent avec les commandes de base.
 

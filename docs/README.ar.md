@@ -55,6 +55,7 @@ https://github.com/RektOrReal/SideStation
 1. حمّله من [صفحته على GitHub](https://github.com/pear-devs/pear-desktop/releases/latest).
 2. في البرنامج شغّل **Plugins > API Server**.
 3. افتح صفحة إعدادات Side Station واختار **YouTube Music** واضغط Save.
+4. افتح صفحة الأغاني على التلفون. أول مرة بتطلع لك رسالة على الكمبيوتر تسألك تسمح لـ **deck-agent**، اضغط **Allow**.
 
 برامج ثانية مثل Spotify وChrome وEdge تشتغل بالتحكم الأساسي.
 
